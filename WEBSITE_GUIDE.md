@@ -51,35 +51,18 @@ MSA_Website_New/
    ```
 3. Then visit `http://localhost:8000` in your browser
 
-### Editing Resources/Articles
+### Administrator Mode (editing from the website)
 
-To add, edit, or remove resource cards on the Resources page:
+Hold **M + S + A** for 5 seconds on any page and log in. A dark bar appears at the bottom of the screen.
 
-1. Open `resources-data.json` in any text editor
-2. Add a new resource object following this format:
+- **Events page** – `+ Add pictures` (or drop pictures onto the gallery), `−` on a picture removes it, drag a picture to move it, drag its bottom-right corner to resize it.
+- **Resources page** – `+ Add a resource` opens the article editor; on each card `✎` edits, `−` removes, `‹ ›` reorder. In the editor every piece of text is typed in place, and each section can take a picture, attached files (PDF, Word .docx, .txt, spreadsheets, pictures, anything else as a download) and embedded links (Google Sheets/Docs/Slides/Forms, YouTube, maps).
+- Nothing is saved until you press **Confirm** in the bar. The first time, pick this project folder; the browser then writes the pictures and the updated HTML straight into it:
+  - gallery pictures → `image_files/events/`, layout → `html/events.html`
+  - articles → `articles/<name>/index.html` with `images/` and `files/`, cards → `html/resources.html`
+- Afterwards, **commit and push** as usual – that is what publishes the changes.
 
-```json
-{
-    "id": 4,
-    "title": "Your Article Title",
-    "description": "Late updated: 2024-12-22\nAuthor: John Doe\nContact: john@rice.edu",
-    "imagePlaceholder": true
-}
-```
-
-3. To use an actual image instead of a placeholder:
-
-```json
-{
-    "id": 4,
-    "title": "Your Article Title",
-    "description": "Description here",
-    "imagePlaceholder": false,
-    "imageUrl": "image_files/your-image.jpg"
-}
-```
-
-4. Save the file - changes will appear immediately when you refresh the Resources page!
+Use Chrome or Edge (they can write into the folder). Other browsers download a `.zip` of the changed files to unzip into the project folder instead. The code lives in `js/admin/` and `css/admin.css` and is only loaded for administrators. Keep the `<!-- admin:...:start/end -->` comments in `events.html` and `resources.html`; the editor writes between them.
 
 ### Updating Prayer Times
 

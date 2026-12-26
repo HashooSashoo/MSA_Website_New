@@ -1,0 +1,638 @@
+/* Rice MSA Website - Administrator tools
+   Loaded only after an administrator logs in (see js/script-new.js).
+   Everything here styles the editing controls; nothing here affects visitors. */
+
+/* ============================================
+   BASICS
+   ============================================ */
+.adm-on {
+    --adm-ink: #1c1c1c;
+    --adm-paper: #ffffff;
+    --adm-line: #cfcfcf;
+    --adm-accent: #2d5a27;
+    --adm-danger: #b3362b;
+    padding-bottom: 52px;       /* room for the admin bar */
+}
+
+/* The old corner label is replaced by the admin bar */
+.adm-on #adminLabel {
+    display: none;
+}
+
+.adm-btn {
+    font-family: var(--font-primary);
+    font-size: 14px;
+    line-height: 1;
+    color: var(--adm-ink);
+    background: var(--adm-paper);
+    border: 1px solid var(--adm-line);
+    border-radius: 4px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.adm-btn:hover {
+    border-color: var(--adm-ink);
+}
+
+.adm-btn:focus-visible,
+.adm-round:focus-visible,
+.adm-add:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+.adm-btn-small {
+    font-size: 12px;
+    padding: 7px 10px;
+}
+
+.adm-btn-primary {
+    background: var(--adm-accent);
+    border-color: var(--adm-accent);
+    color: #fff;
+}
+
+.adm-btn-primary:hover {
+    background: #234a1e;
+    border-color: #234a1e;
+}
+
+.adm-btn-danger {
+    color: var(--adm-danger);
+}
+
+.adm-btn-danger:hover {
+    border-color: var(--adm-danger);
+}
+
+/* Round + / - / arrow buttons that sit on pictures and cards */
+.adm-round {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--adm-ink);
+    background: var(--adm-paper);
+    color: var(--adm-ink);
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.adm-round:hover {
+    background: var(--adm-ink);
+    color: var(--adm-paper);
+}
+
+.adm-round-remove {
+    border-color: var(--adm-danger);
+    color: var(--adm-danger);
+    font-size: 22px;
+}
+
+.adm-round-remove:hover {
+    background: var(--adm-danger);
+    color: #fff;
+}
+
+/* Dashed "+ add" targets */
+.adm-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    color: var(--color-black);
+    background: transparent;
+    border: 2px dashed var(--color-gray-light);
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s, border-color 0.15s;
+}
+
+.adm-add:hover {
+    opacity: 1;
+    border-color: var(--color-black);
+}
+
+.adm-add-plus {
+    font-family: Arial, sans-serif;
+    font-size: 40px;
+    line-height: 1;
+}
+
+/* ============================================
+   ADMIN BAR
+   ============================================ */
+#admBar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9600;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 52px;
+    padding: 8px 20px;
+    background: #161616;
+    color: #d8d8d8;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+}
+
+.adm-bar-name {
+    color: #fff;
+}
+
+.adm-bar-hint {
+    color: #8f8f8f;
+}
+
+.adm-bar-dirty {
+    color: var(--color-gold);
+}
+
+.adm-bar-tools {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.adm-chip {
+    color: #8f8f8f;
+    margin-right: 6px;
+}
+
+#admBar .adm-btn:not(.adm-btn-primary) {
+    background: transparent;
+    border-color: #555;
+    color: #e6e6e6;
+}
+
+#admBar .adm-btn:not(.adm-btn-primary):hover {
+    border-color: #fff;
+}
+
+/* ============================================
+   DIALOGS + TOASTS
+   ============================================ */
+.adm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.adm-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--adm-paper);
+    color: var(--adm-ink);
+    border-radius: 8px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    font-family: var(--font-primary);
+}
+
+.adm-modal-title {
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 14px;
+    color: var(--adm-ink);
+}
+
+.adm-modal p,
+.adm-modal li,
+.adm-modal summary {
+    max-width: none;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
+    color: var(--adm-ink);
+}
+
+.adm-modal ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+}
+
+.adm-modal li {
+    margin-bottom: 4px;
+}
+
+.adm-files summary {
+    cursor: pointer;
+    color: #666;
+}
+
+.adm-files li {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    list-style: none;
+}
+
+.adm-files ul {
+    padding-left: 0;
+}
+
+.adm-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.adm-progress {
+    max-width: 280px;
+    text-align: center;
+}
+
+.adm-progress p {
+    text-align: center;
+    margin: 0;
+}
+
+.adm-input {
+    display: block;
+    width: 100%;
+    font-family: var(--font-primary);
+    font-size: 15px;
+    color: var(--adm-ink);
+    background: var(--adm-paper);
+    border: 1px solid var(--adm-line);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+.adm-input:focus {
+    outline: 2px solid var(--color-gold);
+    border-color: transparent;
+}
+
+.adm-input-bad {
+    border-color: var(--adm-danger);
+}
+
+#admToasts {
+    position: fixed;
+    right: 20px;
+    bottom: 68px;
+    z-index: 9900;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+}
+
+.adm-toast {
+    background: #161616;
+    color: #fff;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border-left: 4px solid #888;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.adm-toast-ok {
+    border-left-color: #6fbf73;
+}
+
+.adm-toast-error {
+    border-left-color: #e0564a;
+}
+
+/* ============================================
+   EVENTS GALLERY EDITOR
+   ============================================ */
+.adm-tile {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.adm-tile:hover,
+.adm-moving,
+.adm-resizing {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+.adm-moving {
+    cursor: grabbing;
+    opacity: 0.85;
+    z-index: 2;
+}
+
+.adm-tile .adm-round-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+/* Corner grip for resizing */
+.adm-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 30px;
+    height: 30px;
+    cursor: nwse-resize;
+    background:
+        linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.55) 50%);
+}
+
+.adm-resize::after {
+    content: '';
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+}
+
+.adm-add-pictures {
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
+    padding: 18px;
+    margin-top: 16px;
+}
+
+.adm-add-pictures .adm-add-plus {
+    font-size: 30px;
+}
+
+/* ============================================
+   RESOURCE CARDS EDITOR
+   ============================================ */
+.adm-editing .resource-card {
+    position: relative;
+}
+
+.adm-card-tools {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.adm-card-flag {
+    position: absolute;
+    left: 8px;
+    bottom: 118px;
+    background: var(--color-gold);
+    color: #1c1c1c;
+    font-family: var(--font-primary);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: 3px;
+}
+
+.adm-add-card {
+    width: 300px;
+    height: 440px;
+}
+
+/* ============================================
+   ARTICLE EDITOR
+   ============================================ */
+.adm-editor-open {
+    overflow: hidden;
+}
+
+.adm-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 9700;
+    overflow: auto;
+    background: var(--color-white);
+}
+
+.adm-editor-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 10px 20px;
+    background: #161616;
+    color: #d8d8d8;
+    font-family: var(--font-primary);
+    font-size: 13px;
+}
+
+.adm-editor-name {
+    color: #fff;
+    letter-spacing: 0.03em;
+}
+
+.adm-editor-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adm-editor-end {
+    margin-left: auto;
+}
+
+.adm-editor-bar .adm-btn:not(.adm-btn-primary) {
+    background: transparent;
+    border-color: #555;
+    color: #e6e6e6;
+}
+
+.adm-editor-bar .adm-btn:not(.adm-btn-primary):hover {
+    border-color: #fff;
+}
+
+.adm-format-b {
+    font-weight: 700;
+    font-family: Georgia, serif;
+}
+
+.adm-format-i {
+    font-style: italic;
+    font-family: Georgia, serif;
+}
+
+.adm-cover-thumb {
+    width: 30px;
+    height: 40px;
+    border: 1px solid #555;
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: #8f8f8f;
+}
+
+.adm-cover-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.adm-editor-page {
+    padding-bottom: 40px;
+}
+
+/* Editable text: a soft outline shows what can be typed into */
+.adm-line,
+.adm-rich {
+    outline: 1px dashed transparent;
+    outline-offset: 4px;
+    border-radius: 2px;
+    min-width: 40px;
+    cursor: text;
+}
+
+.adm-line {
+    display: inline-block;
+}
+
+h1.adm-line,
+h2.adm-line,
+p.adm-line,
+div.halal-sign-off.adm-line {
+    display: block;
+}
+
+.adm-line:hover,
+.adm-rich:hover {
+    outline-color: rgba(128, 128, 128, 0.6);
+}
+
+.adm-line:focus,
+.adm-rich:focus {
+    outline: 1px solid var(--color-gold);
+}
+
+/* Hints shown while a field is still empty */
+.adm-line:empty::before {
+    content: attr(data-hint);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.adm-rich {
+    position: relative;
+}
+
+.adm-rich.adm-empty::before {
+    content: attr(data-hint);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--color-gray-text);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.adm-rich {
+    min-height: 1.9em;
+}
+
+/* Sections show at once here (the public page fades them in) */
+.adm-section {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+.adm-section-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.adm-picture {
+    position: relative;
+}
+
+.adm-picture-tools {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+}
+
+.adm-add-image {
+    aspect-ratio: 4 / 4.3;
+    width: 100%;
+}
+
+.adm-add-section {
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
+    padding: 18px;
+    margin-bottom: 70px;
+}
+
+.adm-add-section .adm-add-plus {
+    font-size: 30px;
+}
+
+.adm-embed-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+/* Keep clicks on attachment previews from leaving the editor */
+.adm-embed .article-embed-link {
+    pointer-events: none;
+}
+
+@media (max-width: 700px) {
+    .adm-bar-hint {
+        display: none;
+    }
+}

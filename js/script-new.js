@@ -1,6 +1,9 @@
 // Rice MSA Website - Main JavaScript
 // Dark Mode Toggle & Mobile Menu Functionality
 
+// Where this script lives, so the administrator tools can be found from any page
+const SITE_ROOT_URL = new URL('../', document.currentScript.src).href;
+
 document.addEventListener('DOMContentLoaded', function() {
     // ============================================
     // DARK MODE TOGGLE
@@ -121,9 +124,32 @@ document.addEventListener('DOMContentLoaded', function() {
     const adminLoginBtn = document.getElementById('adminLoginBtn');
     const adminLoginError = document.getElementById('adminLoginError');
 
+    // The editing tools (js/admin/) are only downloaded for administrators
+    function loadAdminTools() {
+        if (window.MSA_SITE_ROOT) return;
+        window.MSA_SITE_ROOT = SITE_ROOT_URL;
+
+        const styles = document.createElement('link');
+        styles.rel = 'stylesheet';
+        styles.href = SITE_ROOT_URL + 'css/admin.css';
+        document.head.appendChild(styles);
+
+        const files = ['core.js'];
+        if (document.getElementById('eventImages')) files.push('gallery.js');
+        if (document.getElementById('resourceCards')) files.push('resources.js');
+        (function next() {
+            if (!files.length) return;
+            const script = document.createElement('script');
+            script.src = SITE_ROOT_URL + 'js/admin/' + files.shift();
+            script.onload = next;
+            document.body.appendChild(script);
+        })();
+    }
+
     // Restore session if already logged in
     if (sessionStorage.getItem('msaAdmin') === 'true') {
         adminLabel.classList.add('active');
+        loadAdminTools();
     }
 
     // MSA held for 5 seconds logic
@@ -134,6 +160,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('keydown', function (e) {
         const key = e.key.toLowerCase();
         if (!REQUIRED_KEYS.has(key)) return;
+        if (sessionStorage.getItem('msaAdmin') === 'true') return;   // already logged in
         heldKeys.add(key);
 
         if (heldKeys.size === 3 && !adminTimer) {
@@ -179,6 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
             adminLoginError.textContent = '';
             document.getElementById('adminPassword').value = '';
             document.getElementById('adminUsername').value = '';
+            loadAdminTools();
         } else {
             adminLoginError.textContent = 'Incorrect password.';
             document.getElementById('adminPassword').value = '';
@@ -198,9 +226,5 @@ document.addEventListener('DOMContentLoaded', function() {
         this.textContent = isHidden ? 'Hide' : 'Show';
     });
 
-    // Click admin label to log out
-    adminLabel.addEventListener('click', function () {
-        sessionStorage.removeItem('msaAdmin');
-        adminLabel.classList.remove('active');
-    });
+    // Logging out is done from the administrator bar (js/admin/core.js)
 });

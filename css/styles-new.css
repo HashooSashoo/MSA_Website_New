@@ -2198,6 +2198,298 @@ footer {
 }
 
 /* ============================================
+   EVENTS PICTURE GALLERY
+   ============================================ */
+/* Pictures sit on a 12-column grid of square cells. Each picture carries its
+   own position and size (set from the website in administrator mode):
+   --x / --y = column / row it starts at, --w / --h = cells it covers. */
+.event-gallery {
+    container-type: inline-size;
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+}
+
+.event-images {
+    --gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: calc((100cqw - 11 * var(--gap)) / 12);
+    gap: var(--gap);
+}
+
+.event-image {
+    grid-column: var(--x, auto) / span var(--w, 4);
+    grid-row: var(--y, auto) / span var(--h, 3);
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--color-gray-light);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.event-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Phones: a simple two-column list in the same order */
+@media (max-width: 600px) {
+    .event-images:not(.adm-editing) {
+        --gap: 8px;
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: auto;
+    }
+
+    .event-images:not(.adm-editing) .event-image {
+        grid-column: auto;
+        grid-row: auto;
+        aspect-ratio: 1;
+    }
+
+    .event-images:not(.adm-editing) .event-image.wide {
+        grid-column: span 2;
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* ============================================
+   ARTICLE EXTRAS (text formatting + attachments)
+   ============================================ */
+/* A section without a picture uses the full width */
+.halal-meal-content-full {
+    grid-template-columns: 1fr;
+}
+
+.halal-meal-text a,
+.halal-intro a,
+.halal-closing a {
+    color: var(--color-green-light);
+}
+
+.halal-meal-text ul,
+.halal-meal-text ol,
+.halal-intro ul,
+.halal-intro ol,
+.halal-closing ul,
+.halal-closing ol {
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--color-gray-text);
+    text-align: left;
+    max-width: 620px;
+    margin: 0 auto 30px;
+    padding-left: 24px;
+}
+
+/* Attachments under a section: PDFs, documents, spreadsheets, pictures, links */
+.halal-meal-embeds {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 36px;
+}
+
+.article-embed {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--color-white);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.article-embed-bar,
+.article-embed-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    background: var(--color-quote-bg);
+    font-family: var(--font-primary);
+}
+
+.article-embed-title {
+    font-size: 15px;
+    color: var(--color-green);
+    overflow-wrap: anywhere;
+}
+
+.article-embed-link {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--color-green);
+    text-decoration: none;
+    border: 1px solid var(--color-green);
+    border-radius: 3px;
+    padding: 5px 12px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.article-embed-link:hover {
+    background: var(--color-green);
+    color: #fff;
+}
+
+.article-embed-frame {
+    display: block;
+    width: 100%;
+    height: 640px;
+    border: 0;
+    background: #fff;
+}
+
+.article-embed-video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.article-embed-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.article-embed-body {
+    max-height: 640px;
+    overflow: auto;
+    padding: 22px 26px;
+    font-family: var(--font-primary);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-gray-text);
+    text-align: left;
+}
+
+.article-embed-text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+
+.article-embed-doc p,
+.article-embed-doc li {
+    max-width: none;
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: left;
+    color: var(--color-gray-text);
+}
+
+.article-embed-doc h1,
+.article-embed-doc h2,
+.article-embed-doc h3,
+.article-embed-doc h4,
+.article-embed-sheet h4 {
+    font-weight: 400;
+    color: var(--color-green);
+    margin: 18px 0 10px;
+}
+
+.article-embed-doc ul,
+.article-embed-doc ol {
+    padding-left: 24px;
+    margin-bottom: 14px;
+}
+
+.article-embed-doc img {
+    max-width: 100%;
+    height: auto;
+}
+
+.article-embed-sheet {
+    padding: 0;
+}
+
+.article-embed-sheet h4 {
+    padding: 0 14px;
+}
+
+.article-embed-doc table,
+.article-embed-sheet table {
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.article-embed-sheet table {
+    min-width: 100%;
+}
+
+.article-embed-doc td,
+.article-embed-doc th,
+.article-embed-sheet td,
+.article-embed-sheet th {
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    padding: 6px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.article-embed-doc td,
+.article-embed-doc th {
+    white-space: normal;
+}
+
+.article-embed-sheet tr:first-child td {
+    position: sticky;
+    top: 0;
+    background: var(--color-quote-bg);
+    color: var(--color-green);
+}
+
+[data-theme="dark"] .article-embed {
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .article-embed-title,
+[data-theme="dark"] .article-embed-doc h1,
+[data-theme="dark"] .article-embed-doc h2,
+[data-theme="dark"] .article-embed-doc h3,
+[data-theme="dark"] .article-embed-doc h4,
+[data-theme="dark"] .article-embed-sheet h4,
+[data-theme="dark"] .article-embed-sheet tr:first-child td {
+    color: #8bc48a;
+}
+
+[data-theme="dark"] .article-embed-link {
+    color: #8bc48a;
+    border-color: #8bc48a;
+}
+
+[data-theme="dark"] .article-embed-link:hover {
+    background: #8bc48a;
+    color: #0d1b2a;
+}
+
+[data-theme="dark"] .article-embed-doc td,
+[data-theme="dark"] .article-embed-doc th,
+[data-theme="dark"] .article-embed-sheet td,
+[data-theme="dark"] .article-embed-sheet th {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 640px) {
+    .article-embed-frame {
+        height: 460px;
+    }
+
+    .article-embed-video {
+        height: auto;
+    }
+
+    .article-embed-body {
+        padding: 16px;
+    }
+}
+
+/* ============================================
    ADMIN LOGIN
    ============================================ */
 
